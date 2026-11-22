@@ -32,7 +32,7 @@ public class AppConfig {
                 		.requestMatchers("/api/admin/**").hasAnyRole("RESTAURANT_OWNER","ADMIN")
                         .requestMatchers("/api/customers", "/api/pending-customers", "/api/analytics/**").hasRole("ADMIN")
                 		.requestMatchers(HttpMethod.GET, "/api/food", "/api/food/**",
-                				"/api/restaurants", "/api/restaurants/**").permitAll()
+                                "/api/restaurants", "/api/restaurants/**", "/api/category/restaurant/*").permitAll()
                                 .requestMatchers("/api/chat").authenticated()
                                 .requestMatchers("/api/reports/**").authenticated()
                                 .requestMatchers("/mcp/**").authenticated()

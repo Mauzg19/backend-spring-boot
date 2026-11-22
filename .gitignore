@@ -48,3 +48,8 @@ __pycache__/
 .venv/
 
 mineria/resultados-v2/
+.env
+.env.local
+.env.*.local
+ops/oracle/app.jar
+ops/oracle/web/

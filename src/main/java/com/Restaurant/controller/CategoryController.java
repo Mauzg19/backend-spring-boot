@@ -53,9 +53,7 @@ public class CategoryController {
 	
 	@GetMapping("/category/restaurant/{id}")
 	public ResponseEntity<List<Category>> getRestaurantsCategory(
-			@PathVariable Long id,
-			@RequestHeader("Authorization")String jwt) throws RestaurantException, UserException {
-		User user=userService.findUserProfileByJwt(jwt);
+			@PathVariable Long id) throws RestaurantException {
 		List<Category> categories=categoryService.findCategoryByRestaurantId(id);
 		return new ResponseEntity<>(categories,HttpStatus.OK);
 	}
