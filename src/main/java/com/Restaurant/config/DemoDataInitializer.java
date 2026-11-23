@@ -47,27 +47,29 @@ public class DemoDataInitializer implements ApplicationRunner {
         if (users.findByEmail("propietario@restaurantfast.demo") != null) return;
         if (users.count() != 0) throw new IllegalStateException("La semilla requiere una base vacía.");
         if (password.length() < 12) throw new IllegalStateException("Configure APP_DEMO_PASSWORD (mínimo 12 caracteres).");
-        User owner = account("propietario", "Propietario Demo", USER_ROLE.ROLE_RESTAURANT_OWNER);
-        User customer = account("cliente", "Cliente Demo", USER_ROLE.ROLE_CUSTOMER);
-        account("administrador", "Administrador Demo", USER_ROLE.ROLE_ADMIN);
-        account("gerente", "Gerente Demo", USER_ROLE.ROLE_RESTAURANT_MANAGER);
-        Address address = new Address(); address.setFullName("Cliente Demo");
-        address.setStreetAddress("Dirección de demostración"); address.setCity("Cartagena");
+        User owner = account("propietario", "Propietario", USER_ROLE.ROLE_RESTAURANT_OWNER);
+        User customer = account("cliente", "Cliente", USER_ROLE.ROLE_CUSTOMER);
+        account("administrador", "Administrador", USER_ROLE.ROLE_ADMIN);
+        account("gerente", "Gerente", USER_ROLE.ROLE_RESTAURANT_MANAGER);
+        Address address = new Address(); address.setFullName("Cliente");
+        address.setStreetAddress("Cartagena, Bolívar"); address.setCity("Cartagena");
         address.setState("Bolívar"); address.setPostalCode("130001"); address.setCountry("Colombia");
         address=addresses.save(address); customer.setAddresses(new ArrayList<>(List.of(address))); users.save(customer);
         Restaurant restaurant = new Restaurant(); restaurant.setOwner(owner); restaurant.setAddress(address);
-        restaurant.setName("Restaurant Fast · Demo"); restaurant.setDescription("Catálogo académico de demostración");
+        restaurant.setName("Restaurant Fast"); restaurant.setDescription("Hamburguesas, pizzas, sándwiches y bebidas.");
         restaurant.setCuisineType("Comida rápida"); restaurant.setOpen(true);
         restaurant.setImages(new ArrayList<>(List.of("/uploads/product-images/burger.jpg")));
         restaurant=restaurants.save(restaurant);
-        Category category=new Category(); category.setName("Menú de demostración"); category.setRestaurant(restaurant);
+        Category category=new Category(); category.setName("Menú"); category.setRestaurant(restaurant);
         category=categories.save(category);
         String[] names={"Hamburguesa", "Pizza", "Sándwich", "Arroz", "Jugo de naranja"};
+        String[] descriptions={"Hamburguesa con queso y vegetales.", "Pizza horneada.",
+                "Sándwich con queso y vegetales.", "Arroz salteado.", "Jugo de naranja."};
         String[] photos={"burger.jpg", "pizza.jpg", "sandwich.jpg", "rice.jpg", "oranges.jpg"};
         long[] prices={18000,24000,14000,16000,7000};
         List<Food> catalog=new ArrayList<>();
         for (int i=0;i<names.length;i++) {
-            Food food=new Food(); food.setName(names[i]); food.setDescription("Producto del catálogo de demostración");
+            Food food=new Food(); food.setName(names[i]); food.setDescription(descriptions[i]);
             food.setPrice(prices[i]); food.setAvailable(true); food.setRestaurant(restaurant);
             food.setFoodCategory(category); food.setVegetarian(i==4);
             food.setImages(new ArrayList<>(List.of("/uploads/product-images/"+photos[i]))); catalog.add(foods.save(food));
