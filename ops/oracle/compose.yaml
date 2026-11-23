@@ -1,0 +1,69 @@
+name: restaurantfast
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    mem_limit: 600m
+    cpus: 0.4
+    command: ["--innodb-buffer-pool-size=128M", "--max-connections=35", "--performance-schema=OFF"]
+    environment:
+      MYSQL_DATABASE: restaurantfast
+      MYSQL_USER: restaurantfast
+      MYSQL_PASSWORD: ${DB_PASSWORD:?required}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?required}
+    volumes: ["db:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -u$$MYSQL_USER -e 'SELECT 1' $$MYSQL_DATABASE >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks: [private]
+    logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
+  api:
+    build: {context: ., dockerfile: Dockerfile.runtime}
+    image: restaurantfast-api:${RELEASE_ID:?required}
+    restart: unless-stopped
+    mem_limit: 900m
+    cpus: 0.75
+    ports: ["127.0.0.1:15454:5454"]
+    depends_on: {db: {condition: service_healthy}}
+    environment:
+      PORT: 5454
+      SPRING_PROFILES_ACTIVE: prod,demo
+      DB_URL: jdbc:mysql://db:3306/restaurantfast?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      DB_USERNAME: restaurantfast
+      DB_PASSWORD: ${DB_PASSWORD:?required}
+      JWT_SECRET: ${JWT_SECRET:?required}
+      APP_DEMO_PASSWORD: ${APP_DEMO_PASSWORD:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      APP_UPLOADS_PATH: /app/uploads
+      APP_REPORTS_PATH: /app/reports
+      APP_DEMO_BOOTSTRAP_ENABLED: ${DEMO_BOOTSTRAP_ENABLED:-false}
+      STRIPE_CHECKOUT_RETURN_URL: https://${PUBLIC_HOST}/
+      STRIPE_CHECKOUT_BACKEND_URL: https://${PUBLIC_HOST}
+      SPRING_AI_MCP_SERVER_ENABLED: "false"
+      SPRING_AI_MCP_CLIENT_ENABLED: "false"
+      OLLAMA_BASE_URL: http://127.0.0.1:1
+    volumes: ["uploads:/app/uploads", "reports:/app/reports"]
+    networks: [private]
+    logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.1
+    environment: {PUBLIC_HOST: "${PUBLIC_HOST:?required}"}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./web:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api]
+    networks: [private]
+    logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
+networks: {private: {}}
+volumes: {db: {}, uploads: {}, reports: {}, caddy_data: {}, caddy_config: {}}

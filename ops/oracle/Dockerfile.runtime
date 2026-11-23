@@ -1,0 +1,8 @@
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+RUN mkdir -p /app/uploads /app/reports && chown -R 10001:10001 /app
+COPY app.jar /app/app.jar
+USER 10001:10001
+ENV JAVA_TOOL_OPTIONS="-Xms128m -Xmx512m -XX:MaxMetaspaceSize=192m -XX:+UseSerialGC"
+EXPOSE 5454
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
